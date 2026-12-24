@@ -29,6 +29,7 @@ function fill(input,value){
 async function run(){
  for(const [id,view,props,context,pattern] of screens()){
   mount(view,props,context);
+  if(id===46) Array.from(host.querySelectorAll('summary')).find(el=>el.textContent==='Tenant actions')?.click();
   await expect(id,pattern);
  }
  mount(TenantRequestScreen,{route:{token:'fixture'}});await expect(44,/Report a maintenance issue/);
@@ -38,7 +39,7 @@ async function run(){
  form.requestSubmit();await expect(43,/Request submitted/);
  mount(OwnerWorkspace,{session:{user:{id:'qa-local',email:'test@example.invalid',user_metadata:{full_name:'Alex'}}}});
  await expect(8,/Add your first property/);
- host.querySelectorAll('form input').forEach((el,i)=>fill(el,['QA home','Street','City'][i]));
+ host.querySelectorAll('form input[required]').forEach((el,i)=>fill(el,['QA home','Street','City'][i]));
  host.querySelector('form').requestSubmit();await expect(9,/Add your first tenant/);
  Array.from(host.querySelectorAll('button')).find(el=>el.innerText==='Skip for now')?.click();
  await expect(11,/Finish setting up/);
