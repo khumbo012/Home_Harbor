@@ -25,8 +25,11 @@ export async function deleteOwnAccount(id: string, email: string, password: stri
     await proof.auth.signOut({scope:"local"}).catch(() => {});
   }
   // A different account may have signed in while the deletion was running.
+  const removeLocal = (key: string) => {
+    try { localStorage.removeItem(key); } catch { /* Storage may be disabled. */ }
+  };
   for (const prefix of ["hh-pending:", "hh-notifications:", "hh-analytics:"]) {
-    localStorage.removeItem(prefix + id);
+    removeLocal(prefix + id);
   }
   if ((await supabase.auth.getSession()).data.session?.user.id !== id) return;
   const { error: signOutError } = await supabase.auth.signOut({scope:"local"});
@@ -34,8 +37,12 @@ export async function deleteOwnAccount(id: string, email: string, password: stri
     // A deleted user may no longer be able to call the logout endpoint.
     // Clear only that user's stored credential and restart the client.
     const key = "sb-" + new URL(SUPABASE_URL).hostname.split(".")[0] + "-auth-token";
-    const stored = localStorage.getItem(key);
-    if (stored && JSON.parse(stored)?.user?.id === id) {
+    let stored: string | null = null;
+    try { stored = localStorage.getItem(key); } catch { /* Memory-only session. */ }
+    if (!stored && (await supabase.auth.getSession()).data.session?.user.id === id) {
+      // When persistent storage is unavailable the SDK keeps the session in memory.
+      window.location.replace("/");
+    } else if (stored && JSON.parse(stored)?.user?.id === id) {
       localStorage.removeItem(key);
       localStorage.removeItem(key + "-code-verifier");
       window.location.replace("/");
@@ -43,5 +50,5 @@ export async function deleteOwnAccount(id: string, email: string, password: stri
   }
   for (const key of [
     "keystone-rental-data", "keystone-user-profile", "keystone-onboarding-complete", "keystone-browser-notifications",
-    "home-harbor-analytics-enabled"]) localStorage.removeItem(key);
+    "home-harbor-analytics-enabled"]) removeLocal(key);
 }

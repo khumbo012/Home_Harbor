@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
-const browser = await chromium.launch({ headless: true, channel: process.env.BROWSER_CHANNEL || 'chrome' });
+import { launchBrowser } from './launch-browser.mjs';
+const browser = await launchBrowser();
 const base = process.env.APP_URL || 'http://127.0.0.1:5180';
 try {
   for (const width of [390, 1280]) {

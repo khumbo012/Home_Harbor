@@ -11,7 +11,7 @@ jobs:
       fail-fast: false
       matrix:
         platform: [chrome, webkit, ios]
-    runs-on: ${{ matrix.platform == 'ios' && 'macos-latest' || 'ubuntu-latest' }}
+    runs-on: ${{ matrix.platform == 'ios' && 'macos-15' || 'ubuntu-latest' }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -32,8 +32,9 @@ jobs:
       - if: matrix.platform == 'ios'
         run: npm run test:ios
       - name: Run isolated browser journeys
-        if: always() && matrix.platform == 'chrome'
+        if: always() && matrix.platform != 'ios'
         env:
+          HH_BROWSER: ${{ matrix.platform }}
           VITE_SUPABASE_URL: https://fixture.invalid
           VITE_SUPABASE_ANON_KEY: sb_publishable_test_fixture
           VITE_REPAIR_AUTOMATION_PAUSED: "true"
