@@ -30,13 +30,13 @@ p.write_text('import WebKit\n'+s.replace(marker,marker+'''
 PY
 export SWIFTPM_MODULECACHE_OVERRIDE="$work/cache" CLANG_MODULE_CACHE_PATH="$work/cache"
 mkdir -p "$work/cache"
-args=()
+args=(-configuration Debug)
 if [[ -n "${HH_SPM_CACHE:-}" ]]; then
   cp -R "$HH_SPM_CACHE" "$work/SourcePackages"
   args+=(-clonedSourcePackagesDirPath "$work/SourcePackages" -skipPackageUpdates -disableAutomaticPackageResolution)
 fi
 bundle="com.khumbo012.homeharbor.qa.t$$"
-xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath "$work/build" "${args[@]}" PRODUCT_BUNDLE_IDENTIFIER="$bundle" CODE_SIGNING_ALLOWED=NO build
+xcodebuild -project ios/App/App.xcodeproj -scheme App -destination 'generic/platform=iOS Simulator' -derivedDataPath "$work/build" "${args[@]}" PRODUCT_BUNDLE_IDENTIFIER="$bundle" CODE_SIGNING_ALLOWED=NO build
 device=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for k,v in sorted(json.load(sys.stdin)["devices"].items(),reverse=True) if "iOS" in k for d in v if d["name"].startswith("iPhone")))')
 xcrun simctl bootstatus "$device" -b
 xcrun simctl install "$device" "$work/build/Build/Products/Debug-iphonesimulator/App.app"
