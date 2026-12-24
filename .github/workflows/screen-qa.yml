@@ -31,3 +31,21 @@ jobs:
           HH_BROWSER: ${{ matrix.platform }}
       - if: matrix.platform == 'ios'
         run: npm run test:ios
+      - name: Run isolated browser journeys
+        if: always() && matrix.platform == 'chrome'
+        env:
+          VITE_SUPABASE_URL: https://fixture.invalid
+          VITE_SUPABASE_ANON_KEY: sb_publishable_test_fixture
+          VITE_REPAIR_AUTOMATION_PAUSED: "true"
+          APP_URL: http://127.0.0.1:5180
+        run: |
+          node_modules/.bin/vite --host 127.0.0.1 --port 5180 --strictPort &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS "$APP_URL" >/dev/null
+          failed=0
+          for suite in auth operations compliance motion repair; do
+            echo "Running $suite"
+            timeout 100 node "tests/$suite-ui.mjs" || failed=1
+          done
+          exit "$failed"

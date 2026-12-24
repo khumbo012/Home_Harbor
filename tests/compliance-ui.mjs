@@ -43,7 +43,7 @@ try {
     await page.locator('input[name=password]').fill('test-password');
     await button('Sign in').click();
     await button("Quick actions").first().waitFor();
-    await page.screenshot({path:'/private/tmp/hh-today-'+width+'.png'});
+    await page.screenshot({path:'/tmp/hh-today-'+width+'.png'});
     if (width < 850) {
       const point = async name => {
         const box = await button(name).boundingBox();
@@ -70,7 +70,7 @@ try {
     await dialog.waitFor();
     await page.waitForTimeout(400);
     await fits();
-    await page.screenshot({path:'/private/tmp/hh-task-'+width+'.png'});
+    await page.screenshot({path:'/tmp/hh-task-'+width+'.png'});
     await dialog.locator('input[name=title]').fill('Inspect boiler');
     await page.keyboard.press('Escape');
     await button('Keep editing').click();
@@ -98,7 +98,7 @@ try {
     assert.equal(attempts,0);
     await button('Delete account').click();
     await fits();
-    await page.screenshot({path:'/private/tmp/hh-delete-'+width+'.png',fullPage:true});
+    await page.screenshot({path:'/tmp/hh-delete-'+width+'.png',fullPage:true});
     const confirm=async password=>{
       await page.locator('input[name=password]').fill(password);
       await page.getByRole('checkbox').check();

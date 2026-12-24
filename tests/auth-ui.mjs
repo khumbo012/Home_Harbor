@@ -19,7 +19,7 @@ try {
     assert.equal(await email.inputValue(), 'test@example.com');
     assert.equal(await password.inputValue(), 'test-password');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
-    await page.screenshot({ path: `/private/tmp/home-harbor-auth-${width}.png`, fullPage: true });
+    await page.screenshot({ path: `/tmp/home-harbor-auth-${width}.png`, fullPage: true });
     await page.route('**/auth/v1/recover**', route => route.fulfill({json:{}}));
     await page.getByText('Forgot password?').click();
     assert.equal(await email.inputValue(), 'test@example.com');

@@ -15,7 +15,7 @@ try {
     await timeline.getByText('Vendor confirmed appointment',{exact:true}).waitFor();
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
     assert.deepEqual(errors,[]);
-    await page.screenshot({path:`/private/tmp/home-harbor-operations-${width}.png`,fullPage:true});
+    await page.screenshot({path:`/tmp/home-harbor-operations-${width}.png`,fullPage:true});
     await page.close();
   }
   console.log('Exception-first dashboard and repair timeline render without errors or horizontal overflow on mobile and desktop.');

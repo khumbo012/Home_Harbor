@@ -41,7 +41,7 @@ try {
     await complete.waitFor();
     if(reduced) assert.equal(await page.locator(".hh-task-list").evaluate(el=>getComputedStyle(el).animationName),"none");
     await page.waitForTimeout(250);
-    await page.screenshot({path:"/private/tmp/hh-tasks-"+width+".png"});
+    await page.screenshot({path:"/tmp/hh-tasks-"+width+".png"});
     assert.equal(await page.locator("main").evaluate(el=>el.scrollWidth>el.clientWidth),false);
     assert.equal(await page.locator(".hh-filters").evaluate(el=>el.scrollWidth<=el.clientWidth || getComputedStyle(el).overflowX==="auto"),true);
     await complete.focus();

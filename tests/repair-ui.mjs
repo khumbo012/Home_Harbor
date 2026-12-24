@@ -21,7 +21,7 @@ try {
     await page.getByText('Allow automatic scheduling for routine repairs', { exact: true }).click();
     assert.equal(await page.locator('input[name="autoBookingConsent"]').isChecked(), false);
     assert.equal(await page.locator('input[name="windowStart"]').getAttribute('required'), null);
-    await page.screenshot({ path: `/private/tmp/home-harbor-intake-${width}.png`, fullPage: true });
+    await page.screenshot({ path: `/tmp/home-harbor-intake-${width}.png`, fullPage: true });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     for (const [name,value] of Object.entries({title:'Leak',description:'Water under sink',tenantName:'Test',tenantPhone:'+15551234567',unit:'A'}))
       await page.locator('input[name='+name+'],textarea[name='+name+']').fill(value);
@@ -46,7 +46,7 @@ try {
     await page.getByText('Awaiting Tenant Availability', { exact: true }).waitFor();
     assert.equal(cancelled, true);
     await page.getByRole('button', { name: 'Provide replacement availability' }).click();
-    await page.screenshot({ path: `/private/tmp/home-harbor-repair-${width}.png`, fullPage: true });
+    await page.screenshot({ path: `/tmp/home-harbor-repair-${width}.png`, fullPage: true });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     await page.locator('input[name="windowStart"]').fill('2027-03-15T10:00');
     await page.locator('input[name="windowEnd"]').fill('2027-03-15T12:00');
