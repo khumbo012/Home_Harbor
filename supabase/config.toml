@@ -1,0 +1,16 @@
+[functions.repair-api]
+verify_jwt = false
+
+[functions.delete-account]
+# Handler verifies the access token and requires recent password authentication.
+verify_jwt = false
+
+[functions.tenant-intake]
+# Owner JWT or property capability is validated by the handler.
+verify_jwt = false
+
+[functions.repair-worker]
+verify_jwt = false
+
+[functions.repair-twilio]
+verify_jwt = false

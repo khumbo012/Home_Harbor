@@ -164,9 +164,7 @@ before update on public.tenant_requests
 for each row execute function public.set_updated_at();
 
 drop policy if exists "Anyone can submit tenant requests" on public.tenant_requests;
-create policy "Anyone can submit tenant requests"
-on public.tenant_requests for insert
-with check (true);
+revoke insert on public.tenant_requests from public,anon,authenticated;
 
 drop policy if exists "Owners can view their tenant requests" on public.tenant_requests;
 create policy "Owners can view their tenant requests"
@@ -184,9 +182,7 @@ values ('tenant-request-files', 'tenant-request-files', false)
 on conflict (id) do nothing;
 
 drop policy if exists "Anyone can upload tenant request files" on storage.objects;
-create policy "Anyone can upload tenant request files"
-on storage.objects for insert
-with check (bucket_id = 'tenant-request-files');
+-- Only tenant-intake may upload files. Apply tenant-intake.sql after repair coordination.
 
 drop policy if exists "Owners can view tenant request files" on storage.objects;
 create policy "Owners can view tenant request files"

@@ -1,0 +1,33 @@
+name: Home Harbor screen checks
+on:
+  push:
+    branches: [refactor/harbor-modules]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  screens:
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [chrome, webkit, ios]
+    runs-on: ${{ matrix.platform == 'ios' && 'macos-latest' || 'ubuntu-latest' }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - if: matrix.platform != 'ios'
+        run: npm install --no-save --package-lock=false playwright@1.62.1
+      - if: matrix.platform == 'webkit'
+        run: npx playwright install --with-deps webkit
+      - if: matrix.platform != 'ios'
+        run: npm run test:screens
+        env:
+          HH_BROWSER: ${{ matrix.platform }}
+      - if: matrix.platform == 'ios'
+        run: npm run test:ios

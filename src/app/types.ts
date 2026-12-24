@@ -1,4 +1,4 @@
-export type Tab = "dashboard" | "properties" | "tasks" | "documents" | "settings";
+export type Tab = "dashboard" | "tenants" | "more" | "repairs" | "properties" | "tasks" | "documents" | "settings";
 export type ModalKind = "property" | "tenant" | "maintenance" | "task" | "document" | null;
 
 export type EditableRecord =
@@ -16,9 +16,20 @@ export interface Property {
   city: string;
   units: number;
   imageUrl: string;
+  propertyType?: string;
 }
 
+export interface LeaseEntry {
+  id:string;
+  choice:string;
+  apply:boolean;
+  start:string;
+  end:string;
+  rent:string;
+  note:string;
+}
 export interface Tenant {
+  history?: (LeaseEntry & {recordedOn:string; previous: Pick<Tenant,"leaseStart"|"leaseEnd"|"rent"|"status"|"propertyId"|"unit">})[];
   id: string;
   name: string;
   phone: string;
@@ -33,6 +44,7 @@ export interface Tenant {
 }
 
 export interface MaintenanceItem {
+  assetId?:string;
   id: string;
   title: string;
   description: string;
@@ -64,9 +76,23 @@ export interface TenantRequest {
   filePath?: string | null;
   mimeType?: string | null;
   createdAt: string;
+  availabilityWindows?: { id: string; start: string; end: string }[];
+  autoBookingConsent?: boolean;
+  repairStatus?: string;
 }
 
 export interface TaskItem {
+  assetId?:string;
+  repeat?:string;
+  basis?:"schedule"|"completion";
+  anchorDay?:number;
+  series?:string;
+  ordinal?:number;
+  completedOn?:string;
+  completionNote?:string;
+  skipped?:number;
+  notes?:string;
+  unit?:string;
   id: string;
   title: string;
   type: "lease" | "inspection" | "maintenance" | "financial" | "reminder";
@@ -77,9 +103,11 @@ export interface TaskItem {
 }
 
 export interface DocItem {
+  expiry?:string;unit?:string;amount?:string;notes?:string;repairId?:string;
+  assetId?:string;
   id: string;
   name: string;
-  type: "lease" | "inspection" | "warranty" | "receipt" | "application" | "other";
+  type: "lease" | "inspection" | "warranty" | "invoice" | "manual" | "receipt" | "application" | "other";
   propertyId: string;
   tenantName: string;
   date: string;
@@ -101,7 +129,25 @@ export interface ActivityItem {
   propertyId?: string;
 }
 
+export type Asset = {
+  id:string;propertyId:string;name:string;category:string;units:string;location:string;
+  manufacturer:string;model:string;serial:string;installed:string;warranty:string;notes:string;
+  status:"Active"|"Out of service"|"Archived"|"Replaced"; predecessor?:string;created:string;
+};
+export type ServiceRecord = {
+  id:string;assetId:string;date:string;type:string;work:string;vendor:string;cost:string;
+  documentId:string;taskId:string;repairId:string;
+};
+export type Contractor = {id:string;name:string;trade:string;phone:string;email:string;propertyId:string;notes:string};
 export interface AppData {
+  assets?:Asset[];
+  services?:ServiceRecord[];
+  contractors?:Contractor[];
+  readAlerts?:string[];
+  preferences?:Record<string,string|boolean>;
+  setupDismissed?:boolean;
+
+  formerTenants?: (Tenant & {movedOutOn:string})[];
   properties: Property[];
   tenants: Tenant[];
   maintenance: MaintenanceItem[];
@@ -118,8 +164,11 @@ export interface AppProfile {
 
 export interface OnboardingSetup {
   profile: AppProfile;
-  mode: "sample" | "fresh";
+  mode: "fresh";
+  tenant?: Pick<Tenant,"name"|"phone"|"email"|"unit"|"leaseStart"|"leaseEnd"|"rent">;
   property?: {
+    imageUrl?: string;
+    propertyType: string;
     name: string;
     address: string;
     city: string;
