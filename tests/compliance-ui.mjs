@@ -92,7 +92,10 @@ try {
     await button('Cancel').click();
     await button('Discard changes').click();
     await dialog.waitFor({state:'detached'});
-    await add.click();
+    // Start with keyboard focus on the trigger, including on Safari where a click
+    // alone may leave focus on the document body.
+    await add.focus();
+    await page.keyboard.press('Enter');
     await dialog.waitFor();
     await page.waitForFunction(()=>document.activeElement?.getAttribute('role') === 'dialog');
     if(width<640){
@@ -100,7 +103,12 @@ try {
       const box=await dialog.boundingBox();
       await page.mouse.move(width/2,box.y+22);
       await page.mouse.down();
-      await page.mouse.move(width/2,box.y+box.height*.7,{steps:12});
+      // Motion samples pointer movement on animation frames. WebKit can emit
+      // all Playwright steps before the first frame when they are unpaced.
+      for(let step=1;step<=12;step++){
+        await page.mouse.move(width/2,box.y+22+(box.height*.7-22)*step/12);
+        await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>resolve())));
+      }
       await page.mouse.up();
     } else await page.keyboard.press('Escape');
     await dialog.waitFor({state:'detached'});
