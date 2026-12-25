@@ -42,7 +42,11 @@ globalThis.localStorage = {
   setItem: (k, v) => cache.set(k, v),
   removeItem: (k) => cache.delete(k),
 };
-Object.defineProperty(navigator, "onLine", { value: true, writable: true });
+Object.defineProperty(navigator, "onLine", {
+  value: true,
+  writable: true,
+  configurable: true,
+});
 globalThis.document = { visibilityState: "visible" };
 globalThis.BroadcastChannel = undefined;
 window.location = { href: "http://localhost:5180/", replace: () => {} };

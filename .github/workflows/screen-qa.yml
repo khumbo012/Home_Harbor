@@ -31,6 +31,21 @@ jobs:
           HH_BROWSER: ${{ matrix.platform }}
       - if: matrix.platform == 'ios'
         run: npm run test:ios
+      - name: Hosted staging with disposable accounts
+        if: github.ref == 'refs/heads/refactor/harbor-modules'
+        env:
+          HH_BROWSER: ${{ matrix.platform }}
+          HH_STAGING: ${{ secrets[format('HH_TEMP_1224_{0}', matrix.platform)] }}
+        run: |
+          if [ -z "$HH_STAGING" ]; then
+            echo "::notice::Hosted checks not run. No staging fixture configured."
+            exit 0
+          fi
+          if [ "$HH_BROWSER" = ios ]; then
+            bash tests/ios-screens.sh
+          else
+            node tests/hosted-browser.mjs
+          fi
       - name: Run isolated browser journeys
         if: always() && matrix.platform != 'ios'
         env:

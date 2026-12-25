@@ -94,6 +94,12 @@ export async function exercise(
         urgency: "medium",
       }),
     );
+    form.set(
+      "file",
+      new File(["%PDF-1.4\n% fixture\n%%EOF"], "tap.pdf", {
+        type: "application/pdf",
+      }),
+    );
     const retry = crypto.randomUUID();
     const receipt = await api.tenantIntake(form, token, retry);
     const again = await api.tenantIntake(form, token, retry);
@@ -104,7 +110,11 @@ export async function exercise(
       ).length,
       1,
     );
-    pass("intake, replay and owner inbox");
+    const request = (await api.loadTenantRequests(owner)).find(
+      (r) => r.id === receipt.reference,
+    );
+    assert.ok(request.filePath?.startsWith(owner + "/"));
+    pass("intake, attachment, replay and owner inbox");
     for (const status of ["in-progress", "resolved"]) {
       await api.updateTenantRequestStatus(owner, receipt.reference, status);
       const report = ok(
@@ -197,7 +207,11 @@ export async function exercise(
     assert.equal(denied.error?.context?.status, 404);
     pass("revocation");
     const queue = portfolioSync(owner, api.saveCloudPortfolio, () => {});
-    navigator.onLine = false;
+    Object.defineProperty(navigator, "onLine", {
+      value: false,
+      configurable: true,
+      writable: true,
+    });
     queue.start(snapshot(), rev);
     data = { ...data, setupDismissed: true };
     queue.change(snapshot());

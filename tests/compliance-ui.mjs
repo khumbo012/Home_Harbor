@@ -50,8 +50,22 @@ try {
         return [box.x+box.width/2,box.y+box.height/2];
       };
       const start = await point('Today'), end = await point('Tasks');
-      const touch = await page.context().newCDPSession(page);
-      const send = (type, point) => touch.send('Input.dispatchTouchEvent',{type,touchPoints:point?[{x:point[0],y:point[1]}]:[]});
+      // WebKit exposes pointer events but not Chromium's touch protocol.
+      const touch = process.env.HH_BROWSER === 'webkit' ? null : await page.context().newCDPSession(page);
+      if (!touch) await page.evaluate(() => {
+        document.addEventListener('pointerdown', e => { window.qaPointer = e.pointerId; }, true);
+      });
+      const send = async (type, point) => {
+        if (!touch) {
+          if (point) await page.mouse.move(...point);
+          if (type === 'touchStart') await page.mouse.down();
+          if (type === 'touchCancel') await button('Today').evaluate(el =>
+            el.dispatchEvent(new PointerEvent('pointercancel',{pointerId:window.qaPointer,bubbles:true})));
+          if (!point) await page.mouse.up();
+          return;
+        }
+        return touch.send('Input.dispatchTouchEvent',{type,touchPoints:point?[{x:point[0],y:point[1]}]:[]});
+      };
       for (const finish of ['touchCancel','touchEnd']) {
         await send('touchStart', start);
         await send('touchMove', [(start[0]+end[0])/2,start[1]]);
@@ -116,5 +130,5 @@ try {
     assert.deepEqual(errors,[]);
     await page.close();
   }
-  console.log('Touch navigation, sheet dismissal, focus recovery, public pages and account deletion passed.');
+  console.log('Pointer navigation, sheet dismissal, focus recovery, public pages and account deletion passed.');
 } finally {await browser.close();}
