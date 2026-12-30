@@ -34,7 +34,7 @@ if (process.env.HH_QA_OUTPUT) {
       viewport: { width: 393, height: 852 },
       serviceWorkers: "block",
     });
-    const origin = "http://localhost:5180/";
+    const origin = "https://home-harbor-rc1-staging-20261229.vercel.app/";
     await page.route("**/*", (route) => {
       const target = route.request().url();
       if (target === origin)
@@ -45,7 +45,7 @@ if (process.env.HH_QA_OUTPUT) {
     await page.waitForFunction(
       () => document.querySelector("#results")?.textContent.includes("Hosted "),
       null,
-      { timeout: 200000 },
+      { timeout: 350000 },
     );
     const report = await page.locator("#results").textContent();
     console.log(report);

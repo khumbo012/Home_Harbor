@@ -17,6 +17,11 @@ export function assertScreenReport(report,inventory){
 }
 export const hostedRequiredLabels = [
   'UI password login','UI onboarding, duplex, tenant and lease read-back',
+  'UI empty property deletion and cloud read-back','UI equipment edit and cloud read-back',
+  'UI recurring task reschedule and cloud read-back','UI pending task cancellation and cloud read-back',
+  'UI binary upload and exact signed byte read-back','UI signed binary download and exact bytes',
+  'UI binary replacement and exact signed byte read-back','UI document removal with intended private file retention',
+  'UI equipment archive and retained cloud record',
   'password sign-in','onboarding and two-unit property','tenant and lease','unit grant',
   'intake, attachment, replay and owner inbox','manual repair and tenant tracking in-progress',
   'manual repair and tenant tracking resolved','equipment','recurring task','service, completion and successor',

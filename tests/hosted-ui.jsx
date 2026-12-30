@@ -2,6 +2,7 @@ import { createRoot } from "react-dom/client";
 import App from "../src/app/App";
 import * as services from "../src/app/services";
 import { saveRecord } from "../src/app/domain/saveRecord";
+import { lifecycle } from "./hosted-lifecycle.mjs";
 import { exercise } from "./hosted-flow.mjs";
 import { assertFixtureIdentity, stagingUrl } from "./qa-fixture-identity.mjs";
 const { email, password, id: fixtureId } = QA_LOGIN;
@@ -128,6 +129,7 @@ async function run() {
     );
   });
   pass("UI onboarding, duplex, tenant and lease read-back");
+  await lifecycle({services, id, pass, wait, fill, check});
   root.unmount();
   phase = "service checks";
   const deleteOwnAccount = (...args) => {

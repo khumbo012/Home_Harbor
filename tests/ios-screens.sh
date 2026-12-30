@@ -57,7 +57,7 @@ xcrun simctl install "$device" "$work/build/Build/Products/Debug-iphonesimulator
 
 xcrun simctl launch "$device" "$bundle"
 report="$(xcrun simctl get_app_container "$device" "$bundle" data)/Documents/qa.txt"
-for i in {1..240}; do
+for i in {1..420}; do
   if [[ -s "$report" ]]; then
     cat "$report"
     node "$repo/tests/verify-qa-report.mjs" "$report" "$expected" "$repo/docs/ui-review/HomeHarbor-QA.md"

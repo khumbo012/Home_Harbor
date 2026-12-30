@@ -1,7 +1,7 @@
 name: Home Harbor screen checks
 on:
   push:
-    branches: [refactor/harbor-modules, release/rc1-stabilization-20261229]
+    branches: [refactor/harbor-modules, release/rc1-stabilization-20261229, release/rc1-recovery-rehearsal]
   workflow_dispatch:
     inputs:
       require_hosted:
@@ -37,10 +37,10 @@ jobs:
       - if: matrix.platform == 'ios'
         run: npm run test:ios
       - name: Hosted staging with disposable accounts
-        if: github.ref == 'refs/heads/refactor/harbor-modules' || github.ref == 'refs/heads/release/rc1-stabilization-20261229' || inputs.require_hosted
+        if: github.ref == 'refs/heads/refactor/harbor-modules' || github.ref == 'refs/heads/release/rc1-stabilization-20261229' || github.ref == 'refs/heads/release/rc1-recovery-rehearsal' || inputs.require_hosted
         env:
           HH_BROWSER: ${{ matrix.platform }}
-          HH_REQUIRE_HOSTED: ${{ github.ref == 'refs/heads/release/rc1-stabilization-20261229' || inputs.require_hosted }}
+          HH_REQUIRE_HOSTED: ${{ github.ref == 'refs/heads/release/rc1-stabilization-20261229' || github.ref == 'refs/heads/release/rc1-recovery-rehearsal' || inputs.require_hosted }}
           HH_STAGING: ${{ secrets[format('HH_TEMP_1224_{0}', matrix.platform)] }}
         run: |
           if [ -z "$HH_STAGING" ]; then
