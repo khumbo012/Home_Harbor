@@ -1,0 +1,18 @@
+name: RC1 isolated staging evidence
+on:
+  push:
+    branches: [release/rc1-recovery-rehearsal]
+permissions:
+  contents: read
+jobs:
+  staging-public-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test tests/staging-preview.test.mjs tests/monitor-public.test.mjs tests/release-gate.test.mjs
+      - run: node scripts/verify-staging-preview.mjs --manifest docs/architecture/RC1_STAGING_MANIFEST.json
+      - run: node scripts/monitor-public.mjs https://home-harbor-rc1-staging-20261229.vercel.app

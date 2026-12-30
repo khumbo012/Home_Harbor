@@ -1,0 +1,27 @@
+{
+  "origin": "https://home-harbor-rc1-staging-20261229.vercel.app",
+  "backend": "https://rimxpwofskvcylgcrrvw.supabase.co",
+  "htmlSha256": "ddcb6dfbd20eec663e1711bbb6c01500ddf0119ccafcf69a95aa795ce76f5fee",
+  "assets": [
+    {
+      "route": "/assets/OwnerWorkspace-BdRZ5OI0.js",
+      "sha256": "110b39b7f9c227d810110c8c9ad873ff2c9e4251599f2a619fb77b29093021bc"
+    },
+    {
+      "route": "/assets/browser-Bd2Qe3QO.js",
+      "sha256": "f635b8901cc96a3aa379a0cee0f1e155213839321de0bae530dccbe8da4176ff"
+    },
+    {
+      "route": "/assets/index-7bkKmjb0.js",
+      "sha256": "325a79c758f754f50db67e58d60b9e8bc6e19e8103427c4de329833814c9122f"
+    },
+    {
+      "route": "/assets/index-B_B_0iOQ.css",
+      "sha256": "a2da4ddfce2f2f37d32bb28f97bc00483a71153f18eef3a483c05e47311626d3"
+    },
+    {
+      "route": "/assets/operation-sheet-DMDX8wO_.js",
+      "sha256": "e700c694681abcf98bbad1a7a636d39df6ed4142efb38d48467c609df9e144c8"
+    }
+  ]
+}
