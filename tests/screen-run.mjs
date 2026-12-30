@@ -1,6 +1,8 @@
 import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { assertScreenReport, screenInventory } from './verify-qa-report.mjs';
+const inventory = screenInventory(readFileSync('docs/ui-review/HomeHarbor-QA.md','utf8'));
 const { chromium, webkit } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const engines = { chrome:chromium, webkit };
 const names = process.env.HH_BROWSER ? [process.env.HH_BROWSER] : Object.keys(engines);
@@ -29,6 +31,7 @@ for(const name of names){
     await page.waitForFunction(()=>document.title.endsWith('/49'));
     const report=await page.locator('#results').innerText();
     console.log(name,width,report);
+    assertScreenReport(report, inventory);
     if((await page.title())!=='Home Harbor QA 49/49'||errors.length){
       console.error(errors);
       process.exitCode=1;

@@ -1,7 +1,7 @@
 import { build } from 'esbuild';
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
-const names = [...readFileSync('docs/ui-review/HomeHarbor-QA.md','utf8').matchAll(/^\| (\d+) \| (.*?) \|/gm)].map(m=>m[2]);
-if(names.length!==49) throw Error('Screen inventory changed');
+import { screenInventory } from './verify-qa-report.mjs';
+const names = screenInventory(readFileSync('docs/ui-review/HomeHarbor-QA.md','utf8')).map(row=>row[1]);
 const result = await build({entryPoints:['tests/screen-browser.tsx'],bundle:true,write:false,jsx:'automatic',minify:true,
  define:{'import.meta.env':'{}','process.env.NODE_ENV':'"production"',SCREEN_NAMES:JSON.stringify(names)},
  plugins:[{name:'isolated-services',setup(b){

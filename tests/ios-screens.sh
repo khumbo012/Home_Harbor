@@ -2,6 +2,7 @@
 # Run on a disposable iPhone simulator. All instrumentation stays in a temporary copy.
 set -euo pipefail
 unset GIT_DIR GIT_WORK_TREE
+repo="$PWD"
 work=$(mktemp -d)
 cleanup() {
   if [[ -n "${device:-}" && -n "${bundle:-}" ]]; then
@@ -59,7 +60,7 @@ report="$(xcrun simctl get_app_container "$device" "$bundle" data)/Documents/qa.
 for i in {1..240}; do
   if [[ -s "$report" ]]; then
     cat "$report"
-    grep -qx "$expected" "$report"
+    node "$repo/tests/verify-qa-report.mjs" "$report" "$expected" "$repo/docs/ui-review/HomeHarbor-QA.md"
     exit 0
   fi
   sleep 1

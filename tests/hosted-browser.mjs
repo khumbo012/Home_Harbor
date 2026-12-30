@@ -1,6 +1,7 @@
 import { build } from "esbuild";
 import { writeFileSync } from "node:fs";
 import { launchBrowser } from "./launch-browser.mjs";
+import { assertHostedReport } from "./verify-qa-report.mjs";
 const { email, password, key } = JSON.parse(process.env.HH_STAGING);
 if (
   !/^qa-[a-f0-9-]{36}@example\.invalid$/.test(email) ||
@@ -50,7 +51,7 @@ if (process.env.HH_QA_OUTPUT) {
     );
     const report = await page.locator("#results").textContent();
     console.log(report);
-    if (!report.endsWith("Hosted PASS")) process.exitCode = 1;
+    assertHostedReport(report);
   } finally {
     await browser.close();
   }

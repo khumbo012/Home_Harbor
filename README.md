@@ -78,10 +78,10 @@ Users can enable browser notifications from the dashboard reminder panel or Sett
 Owners can copy a public tenant request link from each property card. The link follows this shape:
 
 ```text
-/request/:ownerId/:propertyId/:propertyName
+/request/#<revocable-intake-token>
 ```
 
-Tenants do not need to log in. They can submit a maintenance issue, urgency, unit, contact details, permission-to-enter, preferred times, and an optional photo/file. Submitted requests appear in the owner's Today view as Needs Owner Action, where the owner can mark them in progress or resolved.
+Links use server-generated, scoped and revocable capabilities, not owner IDs or tenant details. Tenants do not need to log in. They can submit a maintenance issue, urgency, unit, contact details, permission-to-enter, preferred times, and an optional photo/file. Submitted requests appear in the owner's Today view as Needs Owner Action, where the owner can mark them in progress or resolved.
 
 ## Privacy, Legal, Feedback, And Analytics
 
