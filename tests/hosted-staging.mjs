@@ -3,17 +3,14 @@ import assert from "node:assert/strict";
 import { build } from "esbuild";
 import { createRequire } from "node:module";
 import { exercise } from "./hosted-flow.mjs";
+import { assertFixtureConfig, stagingUrl as url } from "./qa-fixture-identity.mjs";
 const {
+  HH_QA_ID: id,
   HH_QA_EMAIL: email,
   HH_QA_PASSWORD: password,
   HH_QA_KEY: key,
 } = process.env;
-const url = "https://rimxpwofskvcylgcrrvw.supabase.co";
-assert.ok(
-  /^qa-[a-f0-9-]{36}@example\.invalid$/.test(email) &&
-    password &&
-    key?.startsWith("sb_publishable_"),
-);
+assertFixtureConfig({email,password,key,id});
 const out = await build({
   stdin: {
     contents: `export * from './src/app/services';export {saveRecord} from './src/app/domain/saveRecord';`,
@@ -63,6 +60,7 @@ try {
     assert,
     email,
     password,
+    id,
     (label) => console.log("PASS", label),
     process.argv.includes("--delete-fixture"),
   );

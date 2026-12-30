@@ -2,14 +2,12 @@ import { build } from "esbuild";
 import { writeFileSync } from "node:fs";
 import { launchBrowser } from "./launch-browser.mjs";
 import { assertHostedReport } from "./verify-qa-report.mjs";
-const { email, password, key } = JSON.parse(process.env.HH_STAGING);
-if (
-  !/^qa-[a-f0-9-]{36}@example\.invalid$/.test(email) ||
-  !password ||
-  !key.startsWith("sb_publishable_")
-)
-  throw Error("Invalid staging configuration");
-const url = "https://rimxpwofskvcylgcrrvw.supabase.co";
+import { assertFixtureConfig, stagingUrl as url } from "./qa-fixture-identity.mjs";
+let fixture;
+try { fixture = JSON.parse(process.env.HH_STAGING); }
+catch { throw Error("Invalid disposable staging fixture JSON"); }
+assertFixtureConfig(fixture);
+const { email, password, key, id } = fixture;
 const output = await build({
   entryPoints: ["tests/hosted-ui.jsx"],
   bundle: true,
@@ -22,7 +20,7 @@ const output = await build({
       VITE_SUPABASE_ANON_KEY: key,
       VITE_REPAIR_AUTOMATION_PAUSED: "true",
     }),
-    QA_LOGIN: JSON.stringify({ email, password }),
+    QA_LOGIN: JSON.stringify({ email, password, id }),
     "process.env.NODE_ENV": '"production"',
   },
 });

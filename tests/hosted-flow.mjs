@@ -2,18 +2,21 @@ import { saveEquipment, recordService } from "../src/app/domain/equipment.mjs";
 import { recordDecision } from "../src/app/schedules.mjs";
 import { portfolioSync } from "../src/app/portfolioSync.mjs";
 
+import { assertFixtureIdentity, stagingUrl } from "./qa-fixture-identity.mjs";
+
 export async function exercise(
   api,
   assert,
   email,
   password,
+  fixtureId,
   pass,
   removeFixture,
 ) {
   const db = api.supabase;
   assert.equal(
     db.supabaseUrl.replace(/\/$/, ""),
-    "https://rimxpwofskvcylgcrrvw.supabase.co",
+    stagingUrl,
   );
   assert.ok(/^qa-[a-f0-9-]{36}@example\.invalid$/.test(email));
   function ok(result) {
@@ -28,7 +31,7 @@ export async function exercise(
   }
   async function login() {
     const { user } = ok(await db.auth.signInWithPassword({ email, password }));
-    assert.ok(email === "qa-" + user.id + "@example.invalid");
+    assertFixtureIdentity(user, { email, id: fixtureId });
     return user.id;
   }
 

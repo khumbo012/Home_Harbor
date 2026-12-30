@@ -41,7 +41,7 @@ Date: 2026-12-29 (Louisville). Base: 7e1652199334e89b77c6d96091deef56daa62173, r
 
 ## Staging runbook (no production changes)
 1. Review the patch and apply on a branch from the exact base commit. Use Node 24, npm ci and npm run verify.
-2. Provision 3 distinct disposable confirmed accounts in Home Harbor Staging: qa-<UUID>@example.invalid, UUID equal to auth user ID; random temporary password and staging publishable key. Do not use production, service-role key or real accounts. Configure per-platform temporary Actions secrets as documented in HOSTED_QA.md; remove them and verify staging fixture cleanup after the run.
+2. Provision 3 distinct disposable confirmed accounts in Home Harbor Staging: qa-<random UUID>@example.invalid, exact generated Auth user ID stored separately in fixture secret; random temporary password and staging publishable key. Do not use production, service-role key or real accounts. Configure per-platform temporary Actions secrets as documented in HOSTED_QA.md; remove them and verify staging fixture cleanup after the run.
 3. Dispatch Home Harbor screen checks on the candidate branch with require_hosted=true; require all 49 results on Chrome, WebKit and iOS plus hosted evidence and isolated browser journeys; do not accept only the green job summary.
 4. Configure a separate staging preview origin in the staging function PUBLIC_APP_URL and approved auth redirect configuration, using existing dashboard tooling and separate approval for changes. Verify repair dispatch remains paused. Build/stage with explicitly exported:
    - HH_RELEASE_TARGET=staging

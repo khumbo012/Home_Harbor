@@ -3,7 +3,8 @@ import App from "../src/app/App";
 import * as services from "../src/app/services";
 import { saveRecord } from "../src/app/domain/saveRecord";
 import { exercise } from "./hosted-flow.mjs";
-const { email, password } = QA_LOGIN;
+import { assertFixtureIdentity, stagingUrl } from "./qa-fixture-identity.mjs";
+const { email, password, id: fixtureId } = QA_LOGIN;
 const db = services.supabase;
 const report = document.querySelector("#results");
 const log = JSON.parse(sessionStorage.getItem("checks") || "[]");
@@ -72,6 +73,16 @@ async function run() {
     pass("account removal after restart");
     return;
   }
+  phase = "fixture identity preflight";
+  check(db.supabaseUrl.replace(/\/$/, "") === stagingUrl);
+  const preflight = await db.auth.signInWithPassword({email,password});
+  try {
+    check(!preflight.error);
+    assertFixtureIdentity(preflight.data?.user, {email,id:fixtureId});
+  } finally {
+    const { error } = await db.auth.signOut();
+    check(!error);
+  }
   const root = createRoot(document.querySelector("#app"));
   root.render(<App />);
   (await wait("welcome", () => button("Sign In"))).click();
@@ -83,8 +94,9 @@ async function run() {
     "login",
     () => document.querySelector(".hh-setup") || button("Quick actions"),
   );
-  const id = (await db.auth.getSession()).data.session?.user.id;
-  check(email === "qa-" + id + "@example.invalid");
+  const user = (await db.auth.getSession()).data.session?.user;
+  assertFixtureIdentity(user, {email,id:fixtureId});
+  const id = user.id;
   pass("UI password login");
   if (document.querySelector(".hh-setup")) {
     await submit("Your rentals. Under control.", ["QA Owner"]);
@@ -127,6 +139,7 @@ async function run() {
     assert,
     email,
     password,
+    fixtureId,
     pass,
     true,
   );
